@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Readstile</title>
+<link rel="stylesheet" href="/style.css">
+<script type="module" src="/app.js"></script>
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="/">Readstile</a>
+  <nav aria-label="Document actions">
+    <button type="button" id="sample">Open sample</button>
+    <button type="button" id="import">Open PDF</button>
+    <button type="button" id="restore" disabled>Open review</button>
+    <button type="button" id="export" class="primary" disabled>Export order</button>
+  </nav>
+  <input type="file" id="pdf-file" hidden accept=".pdf,application/pdf" aria-label="PDF file">
+  <input type="file" id="review-file" hidden accept=".json,application/json" aria-label="Review file">
+</header>
+<main>
+  <h1 id="title">Reading-order editor</h1>
+  <p id="notice" role="status" hidden></p>
+  <section class="workspace" aria-label="Document workbench">
+    <section class="page-panel" aria-labelledby="page-heading">
+      <header class="panel-top">
+        <h2 id="page-heading">PDF page</h2>
+        <div class="actions">
+          <button id="prev" type="button" aria-label="Previous page" disabled>Previous</button>
+          <label for="pages" class="sr">Page number</label>
+          <select id="pages" disabled><option>Page 1</option></select>
+          <button id="next" type="button" aria-label="Next page" disabled>Next</button>
+        </div>
+      </header>
+      <div class="paper-wrap" id="paper-wrap">
+        <p class="empty" id="empty">Open a PDF to inspect its pages and set the reading order.</p>
+        <div id="surface" hidden>
+          <canvas id="page-image" aria-label="Rendered PDF page"></canvas>
+          <div id="boxes" aria-label="Text region overlays"></div>
+          <div id="marquee" hidden></div>
+        </div>
+      </div>
+    </section>
+    <aside class="order-panel" aria-labelledby="order-heading">
+      <header class="panel-top">
+        <h2 id="order-heading">Reading order</h2>
+        <div class="actions">
+          <button id="draw" type="button" aria-pressed="false" disabled>Draw region</button>
+          <button id="add" type="button" disabled>Add region</button>
+        </div>
+      </header>
+      <ol id="regions"></ol>
+      <section class="details" id="details" hidden aria-labelledby="detail-heading">
+        <h3 id="detail-heading">Region</h3>
+        <div class="detail-grid">
+          <div><label for="role">Role</label><select id="role"></select></div>
+          <label>Text <textarea id="text" rows="3" maxlength="3000"></textarea></label>
+        </div>
+        <fieldset>
+          <legend>Bounds (% of page)</legend>
+          <label>Left <input id="left" type="number" step=".1" min="0" max="100"></label>
+          <label>Top <input id="top" type="number" step=".1" min="0" max="100"></label>
+          <label>Width <input id="width" type="number" step=".1" min=".4" max="100"></label>
+          <label>Height <input id="height" type="number" step=".1" min=".4" max="100"></label>
+        </fieldset>
+        <div class="actions edit-actions">
+          <button id="earlier" type="button">Move earlier</button>
+          <button id="later" type="button">Move later</button>
+          <button id="apply" type="button" class="primary">Apply edits</button>
+          <button id="remove" type="button">Delete region</button>
+        </div>
+      </section>
+    </aside>
+  </section>
+</main>
+</body>
+</html>
