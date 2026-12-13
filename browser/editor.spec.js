@@ -75,3 +75,26 @@ test('draws a missing region on the rendered page and records its normalized bou
   await page.getByRole('button', { name:'Apply edits' }).click();
   await expect(page.locator('#regions').getByText('Corrected scan annotation.')).toBeVisible();
 });
+
+test('keeps the edited review when a replacement PDF cannot render', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Open sample' }).click();
+  await expect(page.locator('#surface')).toBeVisible();
+  await page.getByRole('button', { name: 'Add region' }).click();
+  await page.getByLabel('Text', { exact: true }).fill('Keep this review if replacement fails.');
+  await page.getByRole('button', { name: 'Apply edits' }).click();
+  await page.evaluate(() => {
+    const original = HTMLCanvasElement.prototype.getContext;
+    HTMLCanvasElement.prototype.getContext = function (kind, ...args) {
+      if (kind === '2d' && this.id === 'page-image') return null;
+      return original.call(this, kind, ...args);
+    };
+  });
+
+  page.once('dialog', dialog => dialog.accept());
+  await page.locator('#pdf-file').setInputFiles('examples/pier-watch.pdf');
+  await expect(page.getByRole('status')).toHaveClass(/issue/);
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Pier Watch');
+  await expect(page.locator('#surface')).toBeVisible();
+  await expect(page.locator('#regions').getByText('Keep this review if replacement fails.')).toBeVisible();
+});

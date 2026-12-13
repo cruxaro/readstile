@@ -73,20 +73,28 @@ function drawMode(on) {
   $('marquee').hidden = true;
 }
 
-async function showPage(index) {
-  if (!state.pdf || index < 0 || index >= state.pdf.pages.length) return;
-  if (!applyDraft()) { $('pages').value = String(state.page); return; }
+function selectPage(index) {
   state.page = index;
   state.selected = list()[0]?.id ?? null;
   $('pages').value = String(index);
   drawMode(false);
+}
+
+function showRenderedPage() {
+  $('surface').hidden = false;
+  $('empty').hidden = true;
+  message(state.pdf.pages[state.page].warning ?? '');
+}
+
+async function showPage(index) {
+  if (!state.pdf || index < 0 || index >= state.pdf.pages.length) return;
+  if (!applyDraft()) { $('pages').value = String(state.page); return; }
+  selectPage(index);
   busy(true);
   $('surface').hidden = true;
   try {
     await state.pdf.render(index, $('page-image'));
-    $('surface').hidden = false;
-    $('empty').hidden = true;
-    message(state.pdf.pages[index].warning ?? '');
+    showRenderedPage();
   } catch (error) {
     $('empty').textContent = 'This PDF page could not be rendered.';
     $('empty').hidden = false;
@@ -103,12 +111,22 @@ async function loadPdf(name, bytesPromise) {
   message('Preparing PDF pages…');
   try {
     const pdf = await openPdf(await bytesPromise());
+    const currentCanvas = $('page-image');
+    const replacement = currentCanvas.cloneNode();
+    try {
+      await pdf.render(0, replacement);
+    } catch {
+      pdf.close();
+      throw new Error('This PDF page could not be rendered.');
+    }
     state.pdf?.close();
     Object.assign(state, { pdf, title: name, dirty: false, pending: false });
     $('title').textContent = name;
     $('pages').replaceChildren(...pdf.pages.map((_, i) => element('option', { value: i }, 'Page ' + (i + 1))));
-    message('');
-    await showPage(0);
+    currentCanvas.replaceWith(replacement);
+    selectPage(0);
+    showRenderedPage();
+    redraw();
   } catch (error) { message(error.message, true); }
   finally { busy(false); }
 }
